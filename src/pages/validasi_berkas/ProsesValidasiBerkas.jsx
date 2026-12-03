@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { ChevronLeft, FileText, Send, AlertCircle, CheckCircle, FileWarning, XCircle, FileClock, Loader2 } from 'lucide-react';
+import { ChevronLeft, FileText, Send, AlertCircle, CheckCircle, FileWarning, XCircle, FileClock, Loader2, ZoomIn, ZoomOut, RotateCcw } from 'lucide-react';
 import { Document, Page, pdfjs } from 'react-pdf';
 import 'react-pdf/dist/Page/AnnotationLayer.css';
 import 'react-pdf/dist/Page/TextLayer.css';
@@ -25,6 +25,12 @@ const getFileUrl = (path) => {
     return `${baseUrl}${path}`;
 };
 
+const isImageFile = (path) => {
+    if (!path) return false;
+    const cleanPath = path.split(/[?#]/)[0];
+    return /\.(png|jpe?g)$/i.test(cleanPath);
+};
+
 export default function ProsesValidasiBerkas() {
     const { id } = useParams();
     const navigate = useNavigate();
@@ -32,9 +38,22 @@ export default function ProsesValidasiBerkas() {
     const [loadingStudent, setLoadingStudent] = useState(true);
     const [activeDocKey, setActiveDocKey] = useState(docMap[0].key);
 
-    // PDF State
+    // PDF & Image Viewer State
     const [numPages, setNumPages] = useState(null);
     const [pageNumber, setPageNumber] = useState(1);
+    const [imageError, setImageError] = useState(false);
+    const [zoom, setZoom] = useState(1);
+
+    useEffect(() => {
+        setNumPages(null);
+        setPageNumber(1);
+        setImageError(false);
+        setZoom(1);
+    }, [activeDocKey]);
+
+    const handleZoomIn = () => setZoom((z) => Math.min(3, Number((z + 0.25).toFixed(2))));
+    const handleZoomOut = () => setZoom((z) => Math.max(0.5, Number((z - 0.25).toFixed(2))));
+    const handleResetZoom = () => setZoom(1);
 
     // Form state: store validation status per document
     const [validationStatuses, setValidationStatuses] = useState({});
@@ -298,43 +317,108 @@ export default function ProsesValidasiBerkas() {
                     {/* Viewer Area */}
                     <div className="flex-1 p-4 bg-slate-100/60 overflow-hidden relative flex flex-col">
                         {activeDocument?.path ? (
-                            <div className="flex-1 bg-white border border-border shadow-lg p-2 relative flex flex-col overflow-auto items-center justify-start">
-                                <Document
-                                    file={getFileUrl(activeDocument.path)}
-                                    onLoadSuccess={onDocumentLoadSuccess}
-                                    loading={<div className="p-10 text-brand font-semibold flex items-center gap-2"><Loader2 className="animate-spin" /> Memuat PDF...</div>}
-                                    error={<div className="p-10 text-rose-500 font-semibold flex items-center gap-2"><AlertCircle /> Gagal memuat file PDF. Mungkin format file bukan PDF atau URL tidak valid.</div>}
-                                    className="flex flex-col items-center w-full"
-                                >
-                                    <Page
-                                        pageNumber={pageNumber}
-                                        width={1000} // Render large for clarity, CSS will scale it down
-                                        renderTextLayer={false}
-                                        renderAnnotationLayer={false}
-                                        className="[&>canvas]:!w-auto [&>canvas]:!max-w-full [&>canvas]:!h-auto [&>canvas]:!max-h-[calc(100vh-280px)] [&>canvas]:object-contain shadow-sm border border-slate-200"
-                                    />
-                                </Document>
-                                {numPages > 1 && (
-                                    <div className="sticky bottom-4 mt-4 flex items-center gap-4 bg-white/90 backdrop-blur px-5 py-2.5 shadow-lg border border-border">
+                            <div className="flex-1 bg-white border border-border shadow-lg relative flex flex-col overflow-hidden">
+                                {/* Zoom Controls Bar */}
+                                <div className="px-4 py-2 border-b border-border bg-slate-50/80 flex items-center justify-between flex-shrink-0">
+                                    <span className="text-xs font-semibold text-text-muted">
+                                        {docMap.find(d => d.key === activeDocKey)?.label}
+                                    </span>
+                                    <div className="flex items-center gap-1.5">
                                         <button
-                                            disabled={pageNumber <= 1}
-                                            onClick={() => setPageNumber(p => p - 1)}
-                                            className="p-1 px-3 hover:bg-slate-100 disabled:opacity-50 font-bold transition-colors"
+                                            type="button"
+                                            onClick={handleZoomOut}
+                                            disabled={zoom <= 0.5}
+                                            title="Zoom Out"
+                                            className="p-1.5 bg-white border border-border text-text-main hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
                                         >
-                                            Prev
+                                            <ZoomOut size={16} />
                                         </button>
-                                        <span className="text-sm font-semibold text-text-main">
-                                            {pageNumber} / {numPages}
+                                        <span className="text-xs font-bold text-text-main w-12 text-center select-none">
+                                            {Math.round(zoom * 100)}%
                                         </span>
                                         <button
-                                            disabled={pageNumber >= numPages}
-                                            onClick={() => setPageNumber(p => p + 1)}
-                                            className="p-1 px-3 hover:bg-slate-100 disabled:opacity-50 font-bold transition-colors"
+                                            type="button"
+                                            onClick={handleZoomIn}
+                                            disabled={zoom >= 3}
+                                            title="Zoom In"
+                                            className="p-1.5 bg-white border border-border text-text-main hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
                                         >
-                                            Next
+                                            <ZoomIn size={16} />
                                         </button>
+                                        {zoom !== 1 && (
+                                            <button
+                                                type="button"
+                                                onClick={handleResetZoom}
+                                                title="Reset Zoom"
+                                                className="p-1.5 bg-white border border-border text-text-muted hover:text-text-main hover:bg-slate-100 transition-colors cursor-pointer ml-1"
+                                            >
+                                                <RotateCcw size={15} />
+                                            </button>
+                                        )}
                                     </div>
-                                )}
+                                </div>
+
+                                <div className="flex-1 p-3 relative flex flex-col overflow-auto items-center justify-start">
+                                    {isImageFile(activeDocument.path) ? (
+                                        imageError ? (
+                                            <div className="p-10 text-rose-500 font-semibold flex items-center gap-2">
+                                                <AlertCircle /> Gagal memuat gambar. Pastikan file PNG/JPG valid.
+                                            </div>
+                                        ) : (
+                                            <div className="m-auto flex items-center justify-center p-2">
+                                                <img
+                                                    src={getFileUrl(activeDocument.path)}
+                                                    alt={docMap.find(d => d.key === activeDocKey)?.label || 'Dokumen'}
+                                                    onError={() => setImageError(true)}
+                                                    style={zoom === 1 ? undefined : { width: `${zoom * 600}px`, maxWidth: 'none', maxHeight: 'none' }}
+                                                    className={`${zoom === 1 ? 'max-w-full max-h-[calc(100vh-300px)] object-contain' : 'h-auto'} shadow-sm border border-slate-200 transition-all duration-150`}
+                                                />
+                                            </div>
+                                        )
+                                    ) : (
+                                        <>
+                                            <Document
+                                                file={getFileUrl(activeDocument.path)}
+                                                onLoadSuccess={onDocumentLoadSuccess}
+                                                loading={<div className="p-10 text-brand font-semibold flex items-center gap-2"><Loader2 className="animate-spin" /> Memuat PDF...</div>}
+                                                error={<div className="p-10 text-rose-500 font-semibold flex items-center gap-2"><AlertCircle /> Gagal memuat file PDF. Mungkin format file bukan PDF atau URL tidak valid.</div>}
+                                                className="flex flex-col items-center w-full"
+                                            >
+                                                <Page
+                                                    pageNumber={pageNumber}
+                                                    width={zoom === 1 ? 1000 : Math.round(700 * zoom)}
+                                                    renderTextLayer={false}
+                                                    renderAnnotationLayer={false}
+                                                    className={zoom === 1
+                                                        ? "[&>canvas]:!w-auto [&>canvas]:!max-w-full [&>canvas]:!h-auto [&>canvas]:!max-h-[calc(100vh-300px)] [&>canvas]:object-contain shadow-sm border border-slate-200"
+                                                        : "[&>canvas]:!h-auto shadow-sm border border-slate-200"
+                                                    }
+                                                />
+                                            </Document>
+                                            {numPages > 1 && (
+                                                <div className="sticky bottom-4 mt-4 flex items-center gap-4 bg-white/90 backdrop-blur px-5 py-2.5 shadow-lg border border-border">
+                                                    <button
+                                                        disabled={pageNumber <= 1}
+                                                        onClick={() => setPageNumber(p => p - 1)}
+                                                        className="p-1 px-3 hover:bg-slate-100 disabled:opacity-50 font-bold transition-colors"
+                                                    >
+                                                        Prev
+                                                    </button>
+                                                    <span className="text-sm font-semibold text-text-main">
+                                                        {pageNumber} / {numPages}
+                                                    </span>
+                                                    <button
+                                                        disabled={pageNumber >= numPages}
+                                                        onClick={() => setPageNumber(p => p + 1)}
+                                                        className="p-1 px-3 hover:bg-slate-100 disabled:opacity-50 font-bold transition-colors"
+                                                    >
+                                                        Next
+                                                    </button>
+                                                </div>
+                                            )}
+                                        </>
+                                    )}
+                                </div>
                             </div>
                         ) : (
                             <div className="text-center text-text-muted p-10">

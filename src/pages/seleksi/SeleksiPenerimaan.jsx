@@ -175,7 +175,7 @@ export default function SeleksiPenerimaan() {
                     type="button"
                     onClick={handleRunSelection}
                     disabled={processing}
-                    className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-extrabold shadow-sm transition-all disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
+                    className="inline-flex items-center gap-2 px-5 py-3 bg-blue-600 hover:bg-blue-700 text-white text-sm font-extrabold shadow-sm transition-all disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
                 >
                     {processing ? (
                         <RefreshCw size={18} className="animate-spin" />
@@ -192,58 +192,58 @@ export default function SeleksiPenerimaan() {
 
             {/* Ringkasan Statistik */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-                <div className="bg-bg-card p-5 rounded-[18px] border border-border shadow-sm flex items-center justify-between">
+                <div className="bg-orange-500 p-5 text-white border border-border shadow-sm flex items-center justify-between">
                     <div>
-                        <span className="text-xs font-semibold text-text-muted uppercase">
+                        <span className="text-xs font-semibold uppercase">
                             Total Peserta Seleksi
                         </span>
-                        <p className="text-2xl font-extrabold text-text-main mt-1">
+                        <p className="text-2xl font-extrabold mt-1">
                             {summary?.total_peserta_seleksi ?? 0}
                         </p>
                     </div>
-                    <div className="w-11 h-11 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center">
+                    <div className="w-11 h-11 bg-slate-100 text-slate-700 flex items-center justify-center">
                         <Users size={22} />
                     </div>
                 </div>
 
-                <div className="bg-bg-card p-5 rounded-[18px] border border-border shadow-sm flex items-center justify-between">
+                <div className="bg-emerald-600 p-5 text-white border border-border shadow-sm flex items-center justify-between">
                     <div>
-                        <span className="text-xs font-semibold text-emerald-700 uppercase">
+                        <span className="text-xs font-semibold uppercase">
                             Diterima Pilihan 1
                         </span>
-                        <p className="text-2xl font-extrabold text-emerald-600 mt-1">
+                        <p className="text-2xl font-extrabold mt-1">
                             {summary?.total_diterima_pilihan_1 ?? 0}
                         </p>
                     </div>
-                    <div className="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                    <div className="w-11 h-11 bg-emerald-50 text-emerald-600 flex items-center justify-center">
                         <CheckCircle2 size={22} />
                     </div>
                 </div>
 
-                <div className="bg-bg-card p-5 rounded-[18px] border border-border shadow-sm flex items-center justify-between">
+                <div className="bg-blue-600 p-5 text-white border border-border shadow-sm flex items-center justify-between">
                     <div>
-                        <span className="text-xs font-semibold text-blue-700 uppercase">
+                        <span className="text-xs font-semibold uppercase">
                             Diterima Pilihan 2
                         </span>
-                        <p className="text-2xl font-extrabold text-blue-600 mt-1">
+                        <p className="text-2xl font-extrabold mt-1">
                             {summary?.total_diterima_pilihan_2 ?? 0}
                         </p>
                     </div>
-                    <div className="w-11 h-11 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+                    <div className="w-11 h-11 bg-blue-50 text-blue-600 flex items-center justify-center">
                         <Award size={22} />
                     </div>
                 </div>
 
-                <div className="bg-bg-card p-5 rounded-[18px] border border-border shadow-sm flex items-center justify-between">
+                <div className="bg-rose-600 p-5 text-white border border-border shadow-sm flex items-center justify-between">
                     <div>
-                        <span className="text-xs font-semibold text-rose-700 uppercase">
+                        <span className="text-xs font-semibold uppercase">
                             Tidak Diterima
                         </span>
-                        <p className="text-2xl font-extrabold text-rose-600 mt-1">
+                        <p className="text-2xl font-extrabold mt-1">
                             {summary?.total_tidak_diterima ?? 0}
                         </p>
                     </div>
-                    <div className="w-11 h-11 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center">
+                    <div className="w-11 h-11 bg-rose-50 text-rose-600 flex items-center justify-center">
                         <XCircle size={22} />
                     </div>
                 </div>
@@ -251,7 +251,7 @@ export default function SeleksiPenerimaan() {
 
             {/* Ringkasan Kuota Per Jurusan */}
             {summary?.kuota_per_jurusan && (
-                <div className="bg-bg-card rounded-[18px] border border-border shadow-sm mb-6 overflow-hidden">
+                <div className="bg-bg-card border border-border shadow-sm mb-6 overflow-hidden">
                     <div className="p-4 px-6 border-b border-border bg-slate-50">
                         <h2 className="text-sm font-extrabold text-text-main uppercase tracking-wider">
                             Ringkasan Kuota &amp; Daya Tampung Per Jurusan
@@ -289,11 +289,10 @@ export default function SeleksiPenerimaan() {
                                         </td>
                                         <td className="p-3 pr-6 text-center">
                                             <span
-                                                className={`px-2.5 py-0.5 rounded-full text-xs font-bold ${
-                                                    q.sisa_kuota > 0
-                                                        ? 'bg-amber-100 text-amber-800'
-                                                        : 'bg-slate-100 text-slate-600'
-                                                }`}
+                                                className={`px-2.5 py-0.5 rounded-full text-xs font-bold ${q.sisa_kuota > 0
+                                                    ? 'bg-amber-100 text-amber-800'
+                                                    : 'bg-slate-100 text-slate-600'
+                                                    }`}
                                             >
                                                 {q.sisa_kuota}
                                             </span>
@@ -307,7 +306,7 @@ export default function SeleksiPenerimaan() {
             )}
 
             {/* Filter Bar */}
-            <div className="bg-bg-card p-4 px-6 rounded-[18px] mb-6 shadow-sm border border-border flex flex-wrap items-center gap-4">
+            <div className="bg-bg-card p-4 px-6 mb-6 shadow-sm border border-border flex flex-wrap items-center gap-4">
                 <div className="flex items-center gap-2 text-sm font-bold text-text-main">
                     <Filter size={16} className="text-brand" />
                     <span>Filter:</span>
@@ -316,7 +315,7 @@ export default function SeleksiPenerimaan() {
                 <select
                     value={jurusan}
                     onChange={(e) => setJurusan(e.target.value)}
-                    className="bg-bg-soft border border-border px-3.5 py-2 rounded-xl text-sm text-text-main outline-none focus:border-brand cursor-pointer"
+                    className="bg-bg-soft border border-border px-3.5 py-2 text-sm text-text-main outline-none focus:border-brand cursor-pointer"
                 >
                     {MAJORS.map((m) => (
                         <option key={m.id} value={m.id}>
@@ -328,7 +327,7 @@ export default function SeleksiPenerimaan() {
                 <select
                     value={jalurPenerimaan}
                     onChange={(e) => setJalurPenerimaan(e.target.value)}
-                    className="bg-bg-soft border border-border px-3.5 py-2 rounded-xl text-sm text-text-main outline-none focus:border-brand cursor-pointer"
+                    className="bg-bg-soft border border-border px-3.5 py-2 text-sm text-text-main outline-none focus:border-brand cursor-pointer"
                 >
                     <option value="">Semua Jalur Penerimaan</option>
                     <option value="PILIHAN_1">Pilihan 1</option>
@@ -338,7 +337,7 @@ export default function SeleksiPenerimaan() {
                 <select
                     value={statusAkhir}
                     onChange={(e) => setStatusAkhir(e.target.value)}
-                    className="bg-bg-soft border border-border px-3.5 py-2 rounded-xl text-sm text-text-main outline-none focus:border-brand cursor-pointer"
+                    className="bg-bg-soft border border-border px-3.5 py-2 text-sm text-text-main outline-none focus:border-brand cursor-pointer"
                 >
                     <option value="">Semua Status Akhir</option>
                     <option value="DITERIMA">Diterima</option>
@@ -355,7 +354,7 @@ export default function SeleksiPenerimaan() {
                     </p>
                 </div>
             ) : (
-                <div className="glass rounded-[20px] overflow-hidden border border-border">
+                <div className="glass overflow-hidden border border-border">
                     <div className="overflow-x-auto">
                         <table className="w-full text-left border-collapse text-xs">
                             <thead className="bg-slate-50 border-b border-border text-text-muted uppercase">

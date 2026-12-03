@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Code, GraduationCap, Eye, EyeOff } from 'lucide-react';
 import Swal from 'sweetalert2';
 import logo from '../assets/logo.png';
@@ -108,6 +108,14 @@ export default function Login() {
               >
                 {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
               </button>
+            </div>
+            <div className="mt-2 text-right">
+              <Link
+                to="/forgot-password"
+                className="text-xs font-semibold text-brand hover:underline"
+              >
+                Lupa Password?
+              </Link>
             </div>
           </div>
 

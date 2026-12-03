@@ -4,6 +4,7 @@ import Dashboard from './pages/Dashboard';
 import Admins from './pages/Admins';
 import Settings from './pages/Settings';
 import Login from './pages/Login';
+import ForgotPassword from './pages/ForgotPassword';
 import Users from './pages/siswa_pendaftar/Users';
 import ValidasiBerkas from './pages/validasi_berkas/ValidasiBerkas';
 import RaporScore from './pages/rapor/RaporScore';
@@ -45,6 +46,15 @@ function App() {
           element={
             <PublicRoute>
               <Login />
+            </PublicRoute>
+          }
+        />
+
+        <Route
+          path="/forgot-password"
+          element={
+            <PublicRoute>
+              <ForgotPassword />
             </PublicRoute>
           }
         />
