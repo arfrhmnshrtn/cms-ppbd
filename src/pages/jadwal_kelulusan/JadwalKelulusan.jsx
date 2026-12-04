@@ -38,9 +38,11 @@ export default function JadwalKelulusan() {
             );
 
             if (response.ok) {
-                const resData = await response.json();
-                if (resData.success && resData.data?.published_at) {
-                    setSchedule(resData.data.published_at);
+                const resData = await response.json().catch(() => ({}));
+                const fetchedSchedule =
+                    resData?.data?.published_at ?? resData?.published_at ?? null;
+                if (resData.success !== false && fetchedSchedule) {
+                    setSchedule(fetchedSchedule);
                 } else {
                     setSchedule(null);
                 }
@@ -95,6 +97,11 @@ export default function JadwalKelulusan() {
 
             if (response.ok && resData.success !== false) {
                 setDate('');
+                setSchedule(
+                    resData?.data?.published_at ??
+                        resData?.published_at ??
+                        publishedAt
+                );
                 await Swal.fire({
                     icon: 'success',
                     title: 'Berhasil',
@@ -116,7 +123,13 @@ export default function JadwalKelulusan() {
             }
         } catch (err) {
             console.error('Error saving schedule:', err);
-            setError('Terjadi kesalahan jaringan atau server.');
+            const msg = 'Terjadi kesalahan jaringan atau server.';
+            setError(msg);
+            Swal.fire({
+                icon: 'error',
+                title: 'Gagal Menyimpan Jadwal',
+                text: msg,
+            });
         } finally {
             setSubmitting(false);
         }
@@ -141,9 +154,9 @@ export default function JadwalKelulusan() {
         try {
             const token = localStorage.getItem('tokenAdmin');
             const response = await fetch(
-                `${import.meta.env.VITE_API_URL}/announcements/generate`,
+                `${import.meta.env.VITE_API_URL}/announcements/schedule`,
                 {
-                    method: 'POST',
+                    method: 'DELETE',
                     headers: {
                         Authorization: `Bearer ${token}`,
                         'Content-Type': 'application/json',

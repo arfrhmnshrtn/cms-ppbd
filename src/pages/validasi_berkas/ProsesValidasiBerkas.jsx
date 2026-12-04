@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { ChevronLeft, FileText, Send, AlertCircle, CheckCircle, FileWarning, XCircle, FileClock, Loader2, ZoomIn, ZoomOut, RotateCcw } from 'lucide-react';
 import { Document, Page, pdfjs } from 'react-pdf';
+import Swal from 'sweetalert2';
 import 'react-pdf/dist/Page/AnnotationLayer.css';
 import 'react-pdf/dist/Page/TextLayer.css';
 
@@ -206,9 +207,26 @@ export default function ProsesValidasiBerkas() {
         });
 
         if (documentsToUpdate.length === 0) {
-            alert('Tidak ada dokumen untuk divalidasi.');
+            Swal.fire({
+                icon: 'warning',
+                title: 'Tidak Ada Dokumen',
+                text: 'Tidak ada dokumen untuk divalidasi.',
+            });
             return;
         }
+
+        const confirmResult = await Swal.fire({
+            title: 'Simpan Semua Perubahan?',
+            text: `Anda akan menyimpan status validasi untuk ${documentsToUpdate.length} dokumen atas nama ${student.nama}.`,
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonColor: '#2563eb',
+            cancelButtonColor: '#64748b',
+            confirmButtonText: 'Ya, Simpan Semua',
+            cancelButtonText: 'Batal',
+        });
+
+        if (!confirmResult.isConfirmed) return;
 
         setSubmitting(true);
         try {
@@ -224,15 +242,29 @@ export default function ProsesValidasiBerkas() {
             });
 
             if (response.ok) {
-                alert('Semua status dokumen berhasil disimpan.');
+                await Swal.fire({
+                    icon: 'success',
+                    title: 'Berhasil',
+                    text: 'Semua status dokumen berhasil disimpan.',
+                    timer: 1800,
+                    showConfirmButton: false,
+                });
                 fetchStudentData(); // Refresh to ensure sync
             } else {
-                const res = await response.json();
-                alert(res.message || 'Gagal menyimpan status.');
+                const res = await response.json().catch(() => ({}));
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Gagal Menyimpan',
+                    text: res.message || 'Gagal menyimpan status.',
+                });
             }
         } catch (error) {
             console.error('Error updating all validations:', error);
-            alert('Terjadi kesalahan jaringan.');
+            Swal.fire({
+                icon: 'error',
+                title: 'Kesalahan Jaringan',
+                text: 'Terjadi kesalahan jaringan saat menyimpan status dokumen.',
+            });
         } finally {
             setSubmitting(false);
         }

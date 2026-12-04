@@ -34,6 +34,15 @@ const getStatusBadge = (status) => {
     }
 };
 
+const MAJORS = [
+    { id: '', name: 'Semua Jurusan' },
+    { id: 'AK', name: 'Akuntansi (AK)' },
+    { id: 'ATP', name: 'Agribisnis Tanaman Perkebunan (ATP)' },
+    { id: 'DKV', name: 'Desain Komunikasi Visual (DKV)' },
+    { id: 'TKJ', name: 'Teknik Komputer Jaringan (TKJ)' },
+    { id: 'TKR', name: 'Teknik Kendaraan Ringan (TKR)' },
+];
+
 const getFileUrl = (path) => {
     if (!path) return '';
     const baseUrl = import.meta.env.VITE_API_URL.trim().replace(/\/api$/, '');
@@ -46,12 +55,16 @@ export default function ValidasiBerkas() {
     const [loading, setLoading] = useState(true);
     const [searchTerm, setSearchTerm] = useState('');
     const [statusFilter, setStatusFilter] = useState('Semua Status');
+    const [jurusanFilter, setJurusanFilter] = useState('');
 
     const fetchAllBerkas = useCallback(async () => {
         setLoading(true);
         try {
             const token = localStorage.getItem('tokenAdmin');
-            const response = await fetch(`${import.meta.env.VITE_API_URL}/berkas/all-berkas`, {
+            const query = jurusanFilter
+                ? `?jurusan=${encodeURIComponent(jurusanFilter)}`
+                : '';
+            const response = await fetch(`${import.meta.env.VITE_API_URL}/berkas/all-berkas${query}`, {
                 method: 'GET',
                 headers: {
                     'Authorization': `Bearer ${token}`,
@@ -67,7 +80,7 @@ export default function ValidasiBerkas() {
         } finally {
             setLoading(false);
         }
-    }, []);
+    }, [jurusanFilter]);
 
     useEffect(() => {
         fetchAllBerkas();
@@ -92,9 +105,11 @@ export default function ValidasiBerkas() {
             if (statusFilter === 'Verified') matchesStatus = (overallStatus === 'Verified');
             else if (statusFilter === 'Pending') matchesStatus = (overallStatus === 'Pending');
             else if (statusFilter === 'Revision') matchesStatus = (overallStatus === 'Revision');
-            return matchesSearch && matchesStatus;
+            const primaryJurusan = (a.jurusan_pilihan_1 || a.jurusan || '').toUpperCase();
+            const matchesJurusan = !jurusanFilter || primaryJurusan === jurusanFilter;
+            return matchesSearch && matchesStatus && matchesJurusan;
         });
-    }, [applicants, searchTerm, statusFilter]);
+    }, [applicants, searchTerm, statusFilter, jurusanFilter]);
 
     return (
         <div className="animate-in fade-in slide-in-from-bottom-2 duration-500">
@@ -134,7 +149,12 @@ export default function ValidasiBerkas() {
                     <Search size={18} className="text-text-muted" />
                     <input type="text" placeholder="Cari nama atau nomor daftar..." className="bg-transparent border-none outline-none w-full text-[14px] text-text-main placeholder:text-text-muted/40" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} />
                 </div>
-                <div className="flex items-center gap-3 w-full md:w-auto justify-end">
+                <div className="flex flex-wrap items-center gap-3 w-full md:w-auto justify-end">
+                    <select className="px-4 py-2.5 bg-bg-soft border border-border text-[14px] text-text-main outline-none cursor-pointer hover:border-primary transition-all font-bold" value={jurusanFilter} onChange={(e) => setJurusanFilter(e.target.value)}>
+                        {MAJORS.map((m) => (
+                            <option key={m.id} value={m.id}>{m.name}</option>
+                        ))}
+                    </select>
                     <select className="px-4 py-2.5 bg-bg-soft border border-border text-[14px] text-text-main outline-none cursor-pointer hover:border-primary transition-all font-bold" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
                         <option value="Semua Status">Semua Status</option>
                         <option value="Verified">Verified</option>
@@ -169,7 +189,7 @@ export default function ValidasiBerkas() {
                             <tbody className="divide-y divide-border/60">
                                 {filteredApplicants.length === 0 ? (
                                     <tr>
-                                        <td colSpan="7" className="p-12 text-center text-text-muted text-sm font-semibold">Tidak ada data calon siswa ditemukan.</td>
+                                        <td colSpan="8" className="p-12 text-center text-text-muted text-sm font-semibold">Tidak ada data calon siswa ditemukan.</td>
                                     </tr>
                                 ) : (
                                     filteredApplicants.map((a, index) => {
